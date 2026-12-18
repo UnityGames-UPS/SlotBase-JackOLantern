@@ -39,6 +39,7 @@ public class SocketIOManager : MonoBehaviour
   private bool hasFocus = true;
   private float focusLostTime = 0f;
   private Coroutine focusCheckRoutine;
+  [SerializeField] private bool isAFKTimeoutNeeded = true;
   private float maxBackgroundTime = 60f;
 
   [Header("Debug Settings")]
@@ -450,7 +451,7 @@ public class SocketIOManager : MonoBehaviour
   {
     hasFocus = focus;
 
-    if (!focus)
+    if (!focus && isAFKTimeoutNeeded)
     {
       focusLostTime = Time.time;
       if (focusCheckRoutine == null && !isExiting && !isDestroyed)
@@ -468,7 +469,7 @@ public class SocketIOManager : MonoBehaviour
 
   private IEnumerator FocusTimeoutCheck()
   {
-    while (!hasFocus && !isExiting && !isDestroyed)
+    while (isAFKTimeoutNeeded && !hasFocus && !isExiting && !isDestroyed)
     {
       if (Time.time - focusLostTime >= maxBackgroundTime)
       {
